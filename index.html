@@ -1,0 +1,294 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover,user-scalable=no">
+<title>测一测 · 你的本命城市</title>
+<style>
+:root{
+  --desk:#1d1a17; --paper:#f1e9d8; --ink:#231f1a; --soft:#6f6557; --line:#cdbfa3;
+  --accent:#b23a2a;
+  --serif:"Songti SC","Noto Serif SC","STSong","SimSun",serif;
+  --sans:-apple-system,"PingFang SC","Helvetica Neue",sans-serif;
+  --grain:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='220' height='220'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.85' numOctaves='3' stitchTiles='stitch'/%3E%3CfeColorMatrix values='0 0 0 0 .2 0 0 0 0 .16 0 0 0 0 .1 0 0 0 .55 0'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E");
+}
+*{box-sizing:border-box;margin:0;padding:0;-webkit-tap-highlight-color:transparent}
+html,body{height:100%}
+body{
+  font-family:var(--sans);color:var(--ink);
+  background:
+    radial-gradient(120% 70% at 50% 0%,#3a322a 0%,transparent 60%),
+    var(--grain),var(--desk);
+  background-blend-mode:normal,overlay,normal;
+  min-height:100dvh;display:flex;justify-content:center;
+  padding:max(20px,env(safe-area-inset-top)) 18px max(28px,env(safe-area-inset-bottom));
+}
+main{width:100%;max-width:400px;display:flex;flex-direction:column}
+.screen{display:none;flex:1;flex-direction:column;animation:in .5s cubic-bezier(.2,.8,.2,1)}
+.screen.on{display:flex}
+@keyframes in{from{opacity:0;transform:translateY(14px)}to{opacity:1;transform:none}}
+
+/* ---------- 纸张 ---------- */
+.ticket{filter:drop-shadow(0 18px 26px rgba(0,0,0,.5)) drop-shadow(0 2px 3px rgba(0,0,0,.35));transform:rotate(-.6deg)}
+.sheet{
+  position:relative;padding:22px 22px 20px;
+  background:var(--grain),linear-gradient(170deg,#f6efe0,#eadfc8);
+  background-blend-mode:multiply,normal;
+}
+.sheet.top{border-radius:10px 10px 0 0;
+  -webkit-mask:radial-gradient(circle 9px at 0 100%,#0000 97%,#000),radial-gradient(circle 9px at 100% 100%,#0000 97%,#000);
+  -webkit-mask-composite:source-in;mask-composite:intersect}
+.sheet.stub{border-radius:0 0 10px 10px;padding-top:16px;
+  -webkit-mask:radial-gradient(circle 9px at 0 0,#0000 97%,#000),radial-gradient(circle 9px at 100% 0,#0000 97%,#000);
+  -webkit-mask-composite:source-in;mask-composite:intersect}
+.sheet.stub::before{content:"";position:absolute;left:14px;right:14px;top:0;border-top:1.5px dashed var(--line)}
+.rail{display:flex;justify-content:space-between;align-items:center;font-size:10px;letter-spacing:.22em;color:var(--soft);
+  padding-bottom:10px;border-bottom:1px solid var(--ink)}
+.rail b{color:var(--accent);font-weight:600;font-family:ui-monospace,Menlo,monospace;letter-spacing:.08em}
+.band{height:5px;margin-top:3px;background:repeating-linear-gradient(90deg,var(--accent) 0 14px,transparent 14px 20px);opacity:.85}
+
+/* ---------- 封面 ---------- */
+.cover h1{font-family:var(--serif);font-weight:900;font-size:46px;line-height:1.12;margin:26px 0 12px;letter-spacing:.02em}
+.cover h1 em{font-style:normal;color:var(--accent)}
+.cover p{font-size:14px;line-height:1.75;color:var(--soft)}
+.route{display:flex;align-items:center;gap:12px;margin-top:26px;font-family:var(--serif);font-size:20px;font-weight:700}
+.route i{flex:1;height:1px;background:var(--ink);position:relative}
+.route i::after{content:"";position:absolute;right:0;top:-3.5px;border-left:8px solid var(--ink);border-top:4px solid transparent;border-bottom:4px solid transparent}
+.route span:last-child{color:var(--accent);letter-spacing:.3em}
+.meta{display:flex;justify-content:space-between;font-size:11px;color:var(--soft);letter-spacing:.08em}
+.barcode{height:34px;margin-top:12px;opacity:.85;
+  background:repeating-linear-gradient(90deg,var(--ink) 0 2px,transparent 2px 4px,var(--ink) 4px 5px,transparent 5px 9px,var(--ink) 9px 12px,transparent 12px 14px)}
+.btn{
+  margin-top:26px;width:100%;border:0;border-radius:999px;padding:17px;cursor:pointer;
+  font:600 16px var(--sans);letter-spacing:.2em;color:#f6efe0;
+  background:linear-gradient(180deg,#c4463a,#9c2f22);
+  box-shadow:0 10px 22px rgba(178,58,42,.35),inset 0 1px 0 rgba(255,255,255,.25);
+  transition:transform .15s;
+}
+.btn:active{transform:scale(.97)}
+.btn.ghost{background:none;box-shadow:none;color:#cdbfa3;border:1px solid #5a5045;margin-top:12px}
+.foot{margin-top:auto;padding-top:22px;text-align:center;font-size:11px;color:#8a7f70;letter-spacing:.1em}
+
+/* ---------- 答题 ---------- */
+.prog{display:flex;gap:5px;margin:6px 0 30px}
+.prog i{flex:1;height:3px;border-radius:2px;background:#463e35;transition:background .3s}
+.prog i.d{background:#e7dcc6}
+.qno{font:600 12px ui-monospace,Menlo,monospace;color:#c4463a;letter-spacing:.2em}
+.qt{font-family:var(--serif);font-weight:900;font-size:28px;line-height:1.35;color:#f3ead9;margin:12px 0 28px;min-height:76px}
+.opts{display:flex;flex-direction:column;gap:12px}
+.opt{
+  text-align:left;border:0;cursor:pointer;border-radius:8px;padding:17px 18px;
+  font:15px/1.5 var(--sans);color:var(--ink);
+  background:var(--grain),linear-gradient(170deg,#f6efe0,#eadfc8);background-blend-mode:multiply,normal;
+  box-shadow:0 6px 14px rgba(0,0,0,.35);
+  display:flex;gap:12px;align-items:baseline;
+  transition:transform .18s cubic-bezier(.2,.8,.2,1),box-shadow .18s;
+  animation:in .45s cubic-bezier(.2,.8,.2,1) backwards;
+}
+.opt b{font-family:var(--serif);color:var(--accent);font-size:14px}
+.opt:active,.opt.pick{transform:translateX(6px) rotate(.4deg);box-shadow:0 2px 6px rgba(0,0,0,.4),inset 0 0 0 1.5px var(--accent)}
+
+/* ---------- 出票 ---------- */
+.printing{align-items:center;justify-content:center;gap:22px;color:#e7dcc6}
+.slot{width:210px;height:12px;border-radius:6px;background:#0c0a09;box-shadow:inset 0 2px 5px #000,0 1px 0 #4a4138;position:relative;overflow:visible}
+.slot::after{content:"";position:absolute;left:14px;right:14px;top:6px;height:0;background:var(--grain),#f1e9d8;background-blend-mode:multiply;
+  border-radius:0 0 4px 4px;animation:feed 1.7s cubic-bezier(.3,.6,.3,1) forwards}
+@keyframes feed{to{height:120px}}
+.printing p{margin-top:130px;font-family:var(--serif);font-size:17px;letter-spacing:.3em}
+
+/* ---------- 结果 ---------- */
+.res-k{margin-top:20px;font-size:11px;letter-spacing:.3em;color:var(--soft)}
+.city{font-family:var(--serif);font-weight:900;font-size:76px;line-height:1.05;letter-spacing:.06em;margin-top:2px}
+.en{font:600 11px ui-monospace,Menlo,monospace;letter-spacing:.42em;color:var(--accent);margin-top:6px}
+.tag{font-family:var(--serif);font-size:18px;font-weight:700;line-height:1.55;margin-top:18px}
+.desc{font-size:13.5px;line-height:1.9;color:#4a4238;margin-top:10px;text-align:justify}
+.keys{display:flex;gap:8px;flex-wrap:wrap;margin-top:16px}
+.keys span{font-size:12px;padding:4px 11px;border:1px solid var(--ink);border-radius:999px}
+.stamp{position:absolute;right:14px;top:58px;width:104px;height:104px;transform:rotate(14deg) scale(1.6);opacity:0;
+  color:var(--accent);mix-blend-mode:multiply;pointer-events:none}
+.on .stamp{animation:stamp .45s .5s cubic-bezier(.3,1.5,.5,1) forwards}
+@keyframes stamp{to{transform:rotate(14deg) scale(1);opacity:.82}}
+.grid{display:grid;grid-template-columns:1fr 1fr 1fr;gap:6px}
+.grid div{font-size:10px;color:var(--soft);letter-spacing:.1em}
+.grid strong{display:block;font-family:var(--serif);font-size:19px;color:var(--ink);margin-top:3px;letter-spacing:.04em}
+.grid .hot strong{color:var(--accent)}
+.hint{text-align:center;color:#a99c88;font-size:12px;letter-spacing:.12em;margin-top:24px}
+html.shot *{animation:none!important}
+html.shot .stamp{opacity:.82;transform:rotate(14deg)}
+html.shot .hint,html.shot #again,html.shot .foot{display:none}
+</style>
+</head>
+<body>
+<main>
+
+<!-- 封面 -->
+<section class="screen cover on" id="s-cover">
+  <div class="ticket">
+    <div class="sheet top">
+      <div class="rail"><span>本命城市 · 单程票</span><b>No.<span id="serial0">000000</span></b></div>
+      <div class="band"></div>
+      <h1>你的灵魂，<br>其实住在<em>哪座城</em>？</h1>
+      <p>有些城市，一落地就觉得「我本该在这儿」。<br>8 道题，替你把那张一直没买的车票打出来。</p>
+      <div class="route"><span>此刻的你</span><i></i><span>？？</span></div>
+    </div>
+    <div class="sheet stub">
+      <div class="meta"><span>8 题 · 约 1 分钟</span><span>全程无座 · 凭直觉上车</span></div>
+      <div class="barcode"></div>
+    </div>
+  </div>
+  <button class="btn" id="start">检 票 上 车</button>
+  <p class="foot">仅供娱乐 · 别太当真，但可以当回事</p>
+</section>
+
+<!-- 答题 -->
+<section class="screen" id="s-quiz">
+  <div class="prog" id="prog"></div>
+  <div class="qno" id="qno"></div>
+  <h2 class="qt" id="qt"></h2>
+  <div class="opts" id="opts"></div>
+</section>
+
+<!-- 出票 -->
+<section class="screen printing" id="s-print">
+  <div class="slot"></div>
+  <p>正在出票</p>
+</section>
+
+<!-- 结果 -->
+<section class="screen" id="s-res">
+  <div class="ticket">
+    <div class="sheet top">
+      <div class="rail"><span>本命城市 · 单程票</span><b>No.<span id="serial">000000</span></b></div>
+      <div class="band"></div>
+      <svg class="stamp" viewBox="0 0 104 104" fill="none" stroke="currentColor">
+        <defs><filter id="rough"><feTurbulence baseFrequency=".9" numOctaves="2" result="t"/><feDisplacementMap in="SourceGraphic" in2="t" scale="2.4"/></filter>
+        <path id="arc" d="M52 52 m-36 0 a36 36 0 1 1 72 0"/></defs>
+        <g filter="url(#rough)">
+          <circle cx="52" cy="52" r="48" stroke-width="3"/><circle cx="52" cy="52" r="42" stroke-width="1"/>
+          <text font-size="9" letter-spacing="3.2" fill="currentColor" stroke="none" font-family="Songti SC,serif" font-weight="700"><textPath href="#arc" startOffset="50%" text-anchor="middle">灵魂户籍 · 已核验</textPath></text>
+          <text id="stampCity" x="52" y="62" text-anchor="middle" font-size="26" font-weight="900" fill="currentColor" stroke="none" font-family="Songti SC,serif"></text>
+          <text id="stampDate" x="52" y="80" text-anchor="middle" font-size="8" letter-spacing="1" fill="currentColor" stroke="none" font-family="Menlo,monospace"></text>
+        </g>
+      </svg>
+      <div class="res-k">你的本命城市是</div>
+      <div class="city" id="city"></div>
+      <div class="en" id="en"></div>
+      <div class="tag" id="tag"></div>
+      <p class="desc" id="desc"></p>
+      <div class="keys" id="keys"></div>
+    </div>
+    <div class="sheet stub">
+      <div class="grid">
+        <div class="hot">契合度<strong id="pct"></strong></div>
+        <div>灵魂搭子<strong id="pal"></strong></div>
+        <div>慎重久居<strong id="foe"></strong></div>
+      </div>
+      <div class="barcode"></div>
+    </div>
+  </div>
+  <p class="hint">截图保存你的车票 · 发给那个想一起去的人</p>
+  <button class="btn ghost" id="again">再 测 一 次</button>
+</section>
+
+</main>
+<script>
+if(location.search.includes("shot"))document.documentElement.classList.add("shot");
+// 四个维度：F快/S慢 · H热闹/Q清静 · N求新/O念旧 · T直爽/G细腻
+const CITIES={
+ FHNT:{id:"sz",n:"深圳",en:"SHENZHEN",c:"#1f6f8b",tag:"你不信命，你只信自己下一步怎么走。",
+  d:"你行动比想法快，认定了就上，错了就改。别人还在犹豫值不值得，你已经试完三轮了。你不太聊过去，因为眼睛一直看着前面。深圳和你一样年轻、不问出身——来了，就是自己人。",k:["敢闯","行动派","向前看"]},
+ FHNG:{id:"cs",n:"长沙",en:"CHANGSHA",c:"#c4572e",tag:"有你在的地方，就不会无聊。",
+  d:"你会玩、会笑、会带气氛，再丧的一天也能被你过出点乐子。你不是没烦恼，只是觉得烦恼不该耽误吃饭和快乐。你心软嘴甜，对朋友掏心掏肺。长沙凌晨两点的街还亮着，正好配你用不完的热乎劲。",k:["会玩","热乎","心软"]},
+ FHOT:{id:"cq",n:"重庆",en:"CHONGQING",c:"#b23a2a",tag:"你的温柔，从来都是滚烫的。",
+  d:"你爱憎分明，说话不绕弯，喜欢就是喜欢，不行就下一个。你身上有种把日子过出声响的本事——再难的事，先吃顿好的再说。重庆的坡坡坎坎配你正好：路是陡了点，但每一步都踩得响。",k:["热烈","仗义","不服输"]},
+ FHOG:{id:"gz",n:"广州",en:"GUANGZHOU",c:"#a8562a",tag:"你把日子过得很实在，也很有滋味。",
+  d:"你务实、不装，赚钱认真，吃饭更认真。你不爱讲大道理，关心人的方式是问一句「食咗饭未」。你念旧，认熟人，喜欢的店一去就是十年。广州的早茶可以从早坐到午，像你对人对事的耐心。",k:["务实","念旧","有烟火气"]},
+ FQNT:{id:"sh",n:"上海",en:"SHANGHAI",c:"#27425f",tag:"你对生活的要求，比别人以为的高得多。",
+  d:"你体面、清醒、有分寸，把「我可以」活成了习惯。你不是冷，只是把热情留给值得的人和事。上海懂你：这里没人问你为什么这么拼，大家只会在凌晨的便利店里，默契地各买各的关东煮。",k:["清醒","体面","有野心"]},
+ FQNG:{id:"hz",n:"杭州",en:"HANGZHOU",c:"#3f7a6a",tag:"你把细腻藏得很好，但懂的人都懂。",
+  d:"你聪明却不张扬，做事利落，心里却留着一片湖。你会为一场雨、一句话、一道光停下来。你要的不是轰轰烈烈，而是恰到好处。杭州和你一样：一半在往前跑，一半在湖边慢慢走。",k:["细腻","聪明","有分寸"]},
+ FQOT:{id:"bj",n:"北京",en:"BEIJING",c:"#8a2f2a",tag:"你心里装着的，一直是更大的事。",
+  d:"你讲理、局气、有担当，朋友出事第一个想到的就是你。你不爱说漂亮话，但答应的事一定办到。北京的风是硬了点，可只有这么大的城，才装得下你那些没跟人说过的理想。",k:["靠谱","大气","有理想"]},
+ FQOG:{id:"nj",n:"南京",en:"NANJING",c:"#4a5d4f",tag:"你身上有种不慌不忙的底气。",
+  d:"你沉得住气，做事有章法，不抢风头也不落人后。你读过的书、走过的路都没写在脸上，但一开口就知道。你对人温厚，对自己有要求。南京的梧桐长了一百年，它知道：真正有分量的东西，都不着急。",k:["沉稳","温厚","有底气"]},
+ SHNT:{id:"qd",n:"青岛",en:"QINGDAO",c:"#2b7a9b",tag:"你活得敞亮，像一口冰啤酒。",
+  d:"你爽快、直接，不记仇，烦心事吹阵风就散了。你喜欢新鲜的东西，但不急着追，日子要一口一口喝。跟你相处不用猜，高兴就是高兴。青岛的海风和扎啤都在等你：天大的事，明天再说。",k:["爽快","敞亮","不内耗"]},
+ SHNG:{id:"cd",n:"成都",en:"CHENGDU",c:"#5e7a3a",tag:"你最厉害的本事，是让身边的人都放松下来。",
+  d:"你讲究的不是赢，是舒服。能坐着绝不站着，能笑着说的绝不板着脸。别人以为你无所谓，其实你只是早就想明白了：人生大事不过吃好睡好，和喜欢的人摆龙门阵。成都的盖碗茶，已经给你留好了位置。",k:["巴适","通透","好相处"]},
+ SHOT:{id:"hrb",n:"哈尔滨",en:"HARBIN",c:"#3d5a80",tag:"你的热心肠，零下三十度也冻不住。",
+  d:"你实在、仗义，见不得别人受委屈，帮人从不算计。你嘴上不饶人，行动上比谁都暖。你重情分，老朋友、老地方、老味道，一样都舍不得丢。哈尔滨的冬天很冷，可屋里永远是热的——跟你这个人一模一样。",k:["仗义","实在","外冷内热"]},
+ SHOG:{id:"xa",n:"西安",en:"XI'AN",c:"#8a5a2b",tag:"你身上有种很老派的深情。",
+  d:"你念旧，重感情，认定的人和事就不轻易换。别人追新的时候，你在把旧的东西擦亮。你话不多，但句句有分量。西安的城墙站了六百年，它最懂你这种人——慢热，但一热就是一辈子。",k:["念旧","厚道","慢热"]},
+ SQNT:{id:"dl",n:"大理",en:"DALI",c:"#2f6f73",tag:"你不是懒，你只是不肯把日子过成任务。",
+  d:"你对「应该」两个字天生过敏。别人赶路的时候你在看云，别人看云的时候你已经在云里了。你不是没有野心，只是你的野心是把一天过得像自己。大理的风会替你把那些没说出口的「算了」都吹散。",k:["松弛","自由","不解释"]},
+ SQNG:{id:"xm",n:"厦门",en:"XIAMEN",c:"#2e6f93",tag:"你是那种，让人想起来就会笑一下的人。",
+  d:"你温柔、干净，对世界没有太多攻击性。你记得别人随口说的小事，也会因为一句谢谢开心很久。你不争不抢，却总有人把最好的留给你。厦门的海风很软，和你说话的语气差不多。",k:["温柔","干净","有人疼"]},
+ SQOT:{id:"ls",n:"拉萨",en:"LHASA",c:"#9c3b2e",tag:"你走得慢，是因为你知道自己要去哪。",
+  d:"你话少，主意正，认定的路一个人也能走完。你不需要很多人懂你，也不太在乎别人怎么看。你心里有比眼前更远的东西，所以对很多事都看得淡。拉萨离天很近，适合你这种把信念放在心里、不拿出来说的人。",k:["笃定","独行","看得淡"]},
+ SQOG:{id:"su",n:"苏州",en:"SUZHOU",c:"#5a7d6a",tag:"你把寻常日子，过成了很讲究的事。",
+  d:"你安静、细致，喜欢把一件小事做到恰好。一杯茶的温度、一句话的分寸，你都在意。你不赶时间，也不凑热闹，旧的东西在你手里总能多留几年。苏州的园子一步一景，像你——不大声，但经得起细看。",k:["讲究","安静","耐看"]}
+};
+// 每个选项给两个维度各投一票
+const Q=[
+ ["周五晚上八点，你最可能在——",[["约了局，吃完这场还有下一场","FH"],["还在忙，顺手把下周的事也理了","FQ"],["大排档或火锅店，和朋友慢慢吃到打烊","SH"],["在家泡茶，看本书或老电影","SQ"]]],
+ ["朋友最常怎么形容你？",[["敢想敢干，说走就走","NT"],["点子多，总能发现好玩的","NG"],["靠谱，说到做到","OT"],["温柔，小事都记得","OG"]]],
+ ["突然多出三天假，你会——",[["订最早一班票，去个没去过的地方","FN"],["回趟老家，三天见完所有想见的人","FO"],["找个陌生小城住下，什么也不安排","SN"],["回老地方，睡到自然醒","SO"]]],
+ ["你最受不了的是——",[["磨磨唧唧，有话不直说","HT"],["太冷漠，人和人之间没温度","HG"],["规矩太多，总被人管着","QT"],["太吵太浮躁，没人认真说话","QG"]]],
+ ["遇到难事，你通常——",[["硬刚，今天的事今天解决","FT"],["先稳住，列个清单一件件来","FG"],["管它呢，先吃顿好的再说","ST"],["一个人出门走走，等心静下来","SG"]]],
+ ["选一扇窗，窗外是——",[["彻夜不灭的高楼灯火","HN"],["老街巷子，楼下就是烟火气","HO"],["一片海，或者很远的山","QN"],["老城墙、园林，和一排梧桐","QO"]]],
+ ["你心里理想的生活是——",[["带着一群人，把一件事做成","FH"],["站到想去的位置，不用跟谁解释","FQ"],["身边永远有一桌人","SH"],["有个院子，看得见四季","SQ"]]],
+ ["别人不太知道的你——",[["看着随和，其实从不走回头路","NT"],["看着爱折腾，其实心很软","NG"],["看着好说话，其实认死理","OT"],["看着很独立，其实特别念旧","OG"]]]
+];
+const AX=["FS","HQ","NO","TG"];
+const flip=(key,idx)=>[...key].map((ch,i)=>idx.includes(i)?AX[i][AX[i][0]===ch?1:0]:ch).join("");
+const $=id=>document.getElementById(id);
+let step=0,votes=[];
+const serial=()=>String(Math.floor(Math.random()*900000)+100000);
+$("serial0").textContent=serial();
+function show(id){document.querySelectorAll(".screen").forEach(s=>s.classList.toggle("on",s.id===id));scrollTo(0,0)}
+function start(){step=0;votes=[];document.documentElement.style.setProperty("--accent","#b23a2a");show("s-quiz");render()}
+function render(){
+  const [t,os]=Q[step];
+  $("prog").innerHTML=Q.map((_,i)=>`<i class="${i<=step?"d":""}"></i>`).join("");
+  $("qno").textContent=`第 ${String(step+1).padStart(2,"0")} 站 / 共 ${String(Q.length).padStart(2,"0")} 站`;
+  $("qt").textContent=t;
+  $("opts").innerHTML=os.map((o,i)=>`<button class="opt" style="animation-delay:${i*60}ms" data-k="${o[1]}"><b>${"甲乙丙丁"[i]}</b><span>${o[0]}</span></button>`).join("");
+}
+$("opts").addEventListener("click",e=>{
+  const b=e.target.closest(".opt");if(!b||$("opts").dataset.lock)return;
+  $("opts").dataset.lock=1;b.classList.add("pick");
+  votes.push(...b.dataset.k);
+  setTimeout(()=>{delete $("opts").dataset.lock;++step<Q.length?render():finish()},320);
+});
+// 每个维度取票多的一极；平票时听最近一次的选择
+function decide(v){
+  let strength=0;
+  const key=AX.map(ax=>{
+    const a=v.filter(c=>c===ax[0]).length,b=v.filter(c=>c===ax[1]).length;
+    strength+=Math.abs(a-b);
+    if(a!==b)return a>b?ax[0]:ax[1];
+    return [...v].reverse().find(c=>ax.includes(c))||ax[0];
+  }).join("");
+  return {key,strength};
+}
+function finish(){const r=decide(votes);reveal(r.key,r.strength,1900)}
+function reveal(key,strength,wait){
+  const c=CITIES[key];
+  document.documentElement.style.setProperty("--accent",c.c);
+  $("city").textContent=c.n;$("en").textContent=c.en;$("tag").textContent=c.tag;$("desc").textContent=c.d;
+  $("city").style.fontSize=c.n.length>2?"60px":"";
+  $("keys").innerHTML=c.k.map(x=>`<span>${x}</span>`).join("");
+  $("pct").textContent=Math.min(99,82+strength+Math.floor(Math.random()*2))+"%";
+  $("pal").textContent=CITIES[flip(key,[2])].n;$("foe").textContent=CITIES[flip(key,[0,1,2,3])].n;
+  $("serial").textContent=serial();$("stampCity").textContent=c.n;
+  $("stampCity").setAttribute("font-size",c.n.length>2?19:26);
+  const d=new Date();$("stampDate").textContent=`${d.getFullYear()}.${String(d.getMonth()+1).padStart(2,"0")}.${String(d.getDate()).padStart(2,"0")}`;
+  if(!wait)return show("s-res");
+  show("s-print");setTimeout(()=>show("s-res"),wait);
+}
+const direct=Object.keys(CITIES).find(k=>CITIES[k].id===location.hash.slice(1));
+if(direct)reveal(direct,13,0);
+$("start").onclick=start;$("again").onclick=start;
+</script>
+</body>
+</html>
