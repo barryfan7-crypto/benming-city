@@ -1,0 +1,165 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover,user-scalable=no">
+<title>测一测 · 你的灵魂动物</title>
+<style>
+:root{
+  --serif:"Songti SC","Noto Serif SC","STSong","SimSun",serif;
+  --sans:-apple-system,"PingFang SC","Helvetica Neue",sans-serif;
+  --kai:"Kaiti SC","STKaiti","KaiTi","Songti SC",serif;
+  --mono:"Courier New",ui-monospace,Menlo,monospace;
+  --grain:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='220' height='220'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.85' numOctaves='3' stitchTiles='stitch'/%3E%3CfeColorMatrix values='0 0 0 0 .2 0 0 0 0 .16 0 0 0 0 .1 0 0 0 .55 0'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E");
+  --grain-c:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='220' height='220'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.85' numOctaves='3' stitchTiles='stitch'/%3E%3CfeColorMatrix values='0 0 0 0 .35 0 0 0 0 .38 0 0 0 0 .42 0 0 0 .32 0'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E");
+  --nl:2;
+}
+*{box-sizing:border-box;margin:0;padding:0;-webkit-tap-highlight-color:transparent}
+html,body{height:100%}
+body{font-family:var(--sans);color:var(--ink);background:var(--desk-bg);min-height:100dvh;display:flex;justify-content:center;
+  padding:max(26px,env(safe-area-inset-top)) 18px max(28px,env(safe-area-inset-bottom))}
+main{width:100%;max-width:400px;display:flex;flex-direction:column}
+.screen{display:none;flex:1;flex-direction:column;animation:in .5s cubic-bezier(.2,.8,.2,1)}
+.screen.on{display:flex}
+@keyframes in{from{opacity:0;transform:translateY(14px)}to{opacity:1;transform:none}}
+em{font-style:normal;color:var(--accent)}
+.btn{margin-top:28px;width:100%;border:0;border-radius:999px;padding:17px;cursor:pointer;font:600 16px var(--sans);letter-spacing:.2em;
+  color:var(--btn-ink,#fff);background:var(--btn);box-shadow:0 10px 22px rgba(0,0,0,.22),inset 0 1px 0 rgba(255,255,255,.25);transition:transform .15s}
+.btn:active{transform:scale(.97)}
+.btn.ghost{background:none;box-shadow:none;color:var(--on-soft);border:1px solid var(--on-soft);margin-top:12px;opacity:.8}
+.foot{margin-top:auto;padding-top:22px;text-align:center;font-size:11px;color:var(--on-soft);letter-spacing:.1em}
+.hint{text-align:center;color:var(--on-soft);font-size:12px;letter-spacing:.12em;margin-top:26px}
+.prog{display:flex;gap:5px;margin:6px 0 30px}
+.prog i{flex:1;height:3px;border-radius:2px;background:var(--on-soft);opacity:.3;transition:.3s}
+.prog i.d{background:var(--on-desk);opacity:1}
+.qno{font:600 12px var(--mono);color:var(--q-accent,var(--accent));letter-spacing:.2em}
+.qt{font-family:var(--serif);font-weight:900;font-size:28px;line-height:1.35;color:var(--on-desk);margin:12px 0 28px;min-height:76px}
+.opts{display:flex;flex-direction:column;gap:12px}
+.opt{text-align:left;border:0;cursor:pointer;border-radius:8px;padding:17px 18px;font:15px/1.5 var(--sans);color:var(--ink);
+  background:var(--opt-bg);background-blend-mode:multiply,normal;box-shadow:0 6px 14px rgba(0,0,0,var(--sh,.3));
+  display:flex;gap:12px;align-items:baseline;transition:transform .18s cubic-bezier(.2,.8,.2,1),box-shadow .18s;
+  animation:in .45s cubic-bezier(.2,.8,.2,1) backwards}
+.opt b{font-family:var(--serif);color:var(--q-accent,var(--accent));font-size:14px;min-width:1em}
+.opt:active,.opt.pick{transform:translateX(6px) rotate(.4deg);box-shadow:0 2px 6px rgba(0,0,0,.3),inset 0 0 0 1.5px var(--q-accent,var(--accent))}
+.loading{align-items:center;justify-content:center;gap:20px;color:var(--on-desk)}
+.loading p{font-family:var(--serif);font-size:17px;letter-spacing:.3em}
+.ld{width:180px;height:3px;border-radius:2px;background:color-mix(in srgb,var(--on-soft) 35%,transparent);overflow:hidden}
+.ld i{display:block;height:100%;width:0;background:var(--on-desk);animation:ld 1.7s cubic-bezier(.3,.6,.3,1) forwards}
+@keyframes ld{to{width:100%}}
+.name{font-family:var(--serif);font-weight:900;line-height:1.1}
+.desc{font-size:13.5px;line-height:1.9;text-align:justify}
+.keys{display:flex;gap:8px;flex-wrap:wrap}
+.stats{display:grid;grid-template-columns:1fr 1fr 1fr;gap:6px}
+.stats div{font-size:10px;color:var(--soft);letter-spacing:.08em}
+.stats strong{display:block;font-size:15px;color:var(--ink);margin-top:4px;line-height:1.3}
+.stats .hot strong{color:var(--accent)}
+.rough{filter:url(#rough)}
+html.shot *{animation:none!important}
+html.shot .hint,html.shot #again,html.shot .foot{display:none}
+
+html{--desk-bg:radial-gradient(120% 70% at 50% 0,#33443a,transparent 62%),var(--grain),#151e18;--on-desk:#e6e0cc;--on-soft:#8a9a8c;
+  --ink:#26241c;--soft:#756d58;--accent:#5c7a4a;--q-accent:#c9b06a;--btn:linear-gradient(180deg,#6f8f58,#4a6a3a);
+  --opt-bg:var(--grain),linear-gradient(170deg,#f3ecd6,#e4d9bc)}
+.hang{position:relative;margin-top:34px;transform:rotate(-1deg);filter:drop-shadow(0 18px 24px rgba(0,0,0,.5)) drop-shadow(0 2px 3px rgba(0,0,0,.35))}
+.string{position:absolute;top:-70px;left:50%;width:2px;height:86px;background:linear-gradient(#b9a678,#d9c99c);transform:rotate(7deg);transform-origin:bottom;z-index:2}
+.string::before{content:"";position:absolute;bottom:-2px;left:-7px;width:16px;height:16px;border:2px solid #cdbb8c;border-radius:50%}
+.label{position:relative;background:var(--grain),linear-gradient(175deg,#f4edd8,#e5dabd);background-blend-mode:multiply,normal;padding:40px 16px 16px;
+  clip-path:polygon(30px 0,calc(100% - 30px) 0,100% 30px,100% 100%,0 100%,0 30px)}
+.label::before{content:"";position:absolute;top:10px;left:50%;width:14px;height:14px;margin-left:-7px;border-radius:50%;background:#151e18;box-shadow:0 0 0 4px #b08d57,inset 0 2px 3px #000}
+.in{border:1px solid var(--ink);outline:1px solid var(--ink);outline-offset:3px;padding:16px 16px 18px}
+.hd{display:flex;justify-content:space-between;font:700 10px var(--mono);letter-spacing:.16em;color:var(--soft);padding-bottom:8px;border-bottom:1px solid var(--ink)}
+.cover h1{font:900 40px/1.18 var(--serif);margin:24px 0 12px}
+.in>p{font-size:14px;line-height:1.75;color:var(--soft)}
+.rows{margin-top:18px}
+.rows div{display:flex;gap:8px;align-items:baseline;padding:7px 0;font:12px var(--mono);color:var(--soft)}
+.rows div i{flex:1;border-bottom:1px dotted #9c9274}
+.rows dd{font:700 15px var(--serif);color:var(--ink)}
+.rows dd.q{color:var(--accent);letter-spacing:.3em}
+.k{margin-top:18px;font:11px var(--mono);letter-spacing:.2em;color:var(--soft)}
+.name{font-size:min(84px,calc(210px / var(--nl)));margin-top:2px;letter-spacing:.06em}
+.en{font:italic 17px Georgia,"Times New Roman",serif;color:var(--accent);margin-top:6px}
+.tag{font:700 18px/1.55 var(--serif);margin-top:8px}
+.desc{color:#4a4534;margin-top:10px}
+.keys{margin-top:14px}.keys span{font-size:12px;padding:3px 10px;border:1px solid var(--accent);color:var(--accent);border-radius:999px}
+.stats{margin-top:16px;padding-top:12px;border-top:1px solid var(--ink)}
+.stats strong{font-family:var(--serif);font-size:17px}
+</style>
+</head>
+<body>
+<svg width="0" height="0" style="position:absolute"><filter id="rough"><feTurbulence baseFrequency=".9" numOctaves="2" result="t"/><feDisplacementMap in="SourceGraphic" in2="t" scale="2.4"/></filter></svg>
+<main>
+<section class="screen cover on" id="s-cover"><div class="hang"><i class="string"></i><div class="label"><div class="in">
+<div class="hd"><span>灵魂动物标本室</span><span>No.<span data-serial></span></span></div>
+<h1>你身体里，<br>住着<em>哪种动物</em>？</h1>
+<p>每个人都像一种动物，只是自己不太看得出来。<br>8 条观察记录，给你系上一枚标签。</p>
+<dl class="rows"><div><dt>物种</dt><i></i><dd class="q">待鉴定</dd></div><div><dt>栖息地</dt><i></i><dd>——</dd></div></dl></div></div></div>
+<button class="btn" id="start">开 始 观 察</button><p class="foot">仅供娱乐 · 别太当真，但可以当回事</p></section>
+<section class="screen" id="s-quiz"><div class="prog" id="prog"></div><div class="qno" id="qno"></div><h2 class="qt" id="qt"></h2><div class="opts" id="opts"></div></section>
+<section class="screen loading" id="s-print"><div class="ld"><i></i></div><p>正在比对样本</p></section>
+<section class="screen" id="s-res"><div class="hang"><i class="string"></i><div class="label"><div class="in">
+<div class="hd"><span>灵魂动物标本室</span><span>No.<span data-serial></span></span></div>
+<div class="k">鉴定结果</div><div class="name" data-f="n"></div><div class="en" data-f="en"></div>
+<dl class="rows"><div><dt>栖息地</dt><i></i><dd data-f="x.hab"></dd></div><div><dt>鉴定日期</dt><i></i><dd data-date></dd></div></dl>
+<div class="tag" data-f="tag"></div><p class="desc" data-f="d"></p><div class="keys" id="keys"></div><div class="stats"><div class="hot">相似度<strong data-pct></strong></div><div>天然同伴<strong data-pal></strong></div><div>保持距离<strong data-foe></strong></div></div></div></div></div>
+<p class="hint">截图保存你的标签 · 发给同一个物种的朋友</p><button class="btn ghost" id="again">再 测 一 次</button></section>
+</main>
+<script>const T={"R":{"GSAK":{"n":"狼","en":"Canis lupus","c":"#4a5a6a","tag":"你走在最前面，是因为身后有你要护的人。","d":"你有野心，也有队伍。你不怕冷、不怕远，认准了方向就带着大家走。你对外锋利，对自己人极护短。你最受不了的是背叛，最看重的是并肩。","k":["有野心","护短","带头"],"x":{"hab":"雪原与旷野"}},"GSAH":{"n":"狮子","en":"Panthera leo","c":"#b5791f","tag":"你不必吼，在场的人自然知道谁说了算。","d":"你有气场，也有担当。你守着自己的地盘和家人，谁动谁试试。你平时懒洋洋的，真到要紧的时候，第一个站起来的一定是你。","k":["有气场","顾家","关键时刻猛"],"x":{"hab":"稀树草原"}},"GSQK":{"n":"渡鸦","en":"Corvus corax","c":"#3a3f55","tag":"你看得比别人多，只是不急着说。","d":"你聪明、冷静，喜欢观察和琢磨。你在人群里，却始终留着一只眼睛站在高处。你爱解谜，爱一切有意思的东西。别人以为你高冷，其实你只是在想事情。","k":["聪明","爱观察","有城府"],"x":{"hab":"山崖与林缘"}},"GSQH":{"n":"大象","en":"Loxodonta africana","c":"#6a6f72","tag":"你记得所有对你好过的人。","d":"你稳重、有力量，却从不欺负谁。你重感情，记性好，家人和老朋友永远排在前面。你走得慢，可每一步都踩得很实。有你在，一群人就有了主心骨。","k":["稳重","重情","记性好"],"x":{"hab":"草原与水边"}},"GTAK":{"n":"海豚","en":"Tursiops truncatus","c":"#2f7fa3","tag":"和你在一起，连无聊都变得好玩。","d":"你聪明又爱玩，对什么都好奇。你喜欢热闹，也真心希望身边的人开心。你游得快，想得快，不记仇。你的快乐很有感染力，是会传染一整群人的那种。","k":["爱玩","聪明","有感染力"],"x":{"hab":"温暖的近海"}},"GTAH":{"n":"金毛犬","en":"Canis familiaris","c":"#c98f3a","tag":"你对喜欢的人，尾巴是藏不住的。","d":"你热情、忠诚，把高兴写在脸上。你喜欢人，也被人喜欢。你最大的愿望很简单：家里人都在，饭是热的。你没什么心眼，可谁真心谁假意，你闻得出来。","k":["热情","忠诚","没心眼"],"x":{"hab":"有人的地方"}},"GTQK":{"n":"鹿","en":"Cervus nippon","c":"#9a6f4a","tag":"你温柔，但你的耳朵一直竖着。","d":"你安静、敏感，对周围的变化比谁都先察觉。你喜欢和信任的人待在一起，也会被林子深处的声音吸引。你不争，但你有自己的方向。靠近你要轻一点。","k":["敏感","温柔","有灵气"],"x":{"hab":"晨雾里的林间"}},"GTQH":{"n":"水豚","en":"Hydrochoerus hydrochaeris","c":"#8a7a5a","tag":"你情绪稳定到，谁都想挨着你坐。","d":"你不急、不争、不内耗。天大的事在你这儿也就是「哦」。你和谁都处得来，身边总是围着一圈人。你不是没脾气，只是觉得大部分事都不值得。","k":["情绪稳定","随和","人缘好"],"x":{"hab":"温泉与河岸"}},"LSAK":{"n":"鹰","en":"Aquila chrysaetos","c":"#7a5a2f","tag":"你要的东西，在很高很远的地方。","d":"你独立、目标明确，不需要别人给你方向。你看得远，下手准。你习惯一个人飞，因为同路的人太少。你不解释自己，结果会替你说。","k":["独立","目标感","看得远"],"x":{"hab":"高山与长风"}},"LSAH":{"n":"虎","en":"Panthera tigris","c":"#c4662a","tag":"你一个人，就是一支队伍。","d":"你强、自律，守着自己的领地。你不爱扎堆，也不需要谁撑腰。你平时很静，一旦出手就不留余地。你认定的人不多，被你划进领地的，你拿命护着。","k":["强大","自律","有领地"],"x":{"hab":"深山密林"}},"LSQK":{"n":"狐狸","en":"Vulpes vulpes","c":"#c4552f","tag":"你什么都明白，只是装作不知道。","d":"你机敏、好奇，喜欢一个人探路。你看人很准，说话留三分。你不是狡猾，是懒得把聪明用在没意思的人身上。对喜欢的人，你其实很笨拙。","k":["机敏","有分寸","看人准"],"x":{"hab":"雪地与黄昏"}},"LSQH":{"n":"猫头鹰","en":"Bubo bubo","c":"#5a4a3a","tag":"夜深了，才是你的时间。","d":"你安静、锐利，习惯在别人睡着的时候思考。你守着自己的那棵树，很少挪窝。你话少，但看问题一针见血。你不凑热闹，因为你的世界已经够丰富。","k":["深刻","夜行","一针见血"],"x":{"hab":"老树与深夜"}},"LTAK":{"n":"雨燕","en":"Apus apus","c":"#3f6a8a","tag":"你停不下来，因为远方一直在叫你。","d":"你轻盈、自由，一生都在路上。你对人温和，却很难被留住。你不是不恋家，只是天空太大了。你带走的东西很少，记住的风景很多。","k":["自由","轻盈","在路上"],"x":{"hab":"天空"}},"LTAH":{"n":"松鼠","en":"Sciurus vulgaris","c":"#a8663a","tag":"你忙忙碌碌，是在给冬天攒安全感。","d":"你勤快、机灵，把自己的小日子打理得井井有条。你喜欢囤东西，喜欢有准备。你一个人也能过得很好，但会偷偷给喜欢的人留一颗最大的坚果。","k":["勤快","有准备","会过日子"],"x":{"hab":"一棵熟悉的树"}},"LTQK":{"n":"猫","en":"Felis catus","c":"#6a6a7a","tag":"你想亲近的时候才亲近，这很合理。","d":"你独立、安静，对世界保持着优雅的好奇。你不讨好谁，喜欢就蹭一下，不喜欢就走开。你需要大量独处，可你在的那个角落，总是屋子里最舒服的地方。","k":["独立","好奇","不讨好"],"x":{"hab":"窗台与纸箱"}},"LTQH":{"n":"刺猬","en":"Erinaceus europaeus","c":"#7a6a4a","tag":"你的刺是给外人看的，肚皮只给一个人。","d":"你慢热、怕生，习惯缩成一团保护自己。可你的心很软，一点点善意就能让你记很久。你喜欢自己的小窝，喜欢安静的夜晚。等你放下防备，要有点耐心。","k":["慢热","心软","恋家"],"x":{"hab":"落叶堆下"}}},"Q":[["走进一场陌生的聚会，你会——",[["很快成为人群的中心","GS"],["找到落单的人，陪 TA 聊天","GT"],["站在角落，把所有人看一遍","LS"],["找只猫或者一盘点心，安静待着","LT"]]],["周末你更想——",[["去没去过的地方暴走一天","AK"],["在熟悉的地方运动、收拾屋子","AH"],["窝着看纪录片，研究冷知识","QK"],["睡到自然醒，哪也不去","QH"]]],["你恢复精力的方式——",[["约上一群人去玩","GA"],["和亲近的人待着，不说话也行","GQ"],["一个人去跑步、爬山","LA"],["一个人发呆","LQ"]]],["有人越过了你的界线——",[["当场指出来，顺便看 TA 什么反应","SK"],["我的地盘，寸步不让","SH"],["先想 TA 为什么这么做","TK"],["默默退一步，回自己的窝","TH"]]],["搬到一座新城市——",[["先认识一圈新朋友","GK"],["先把家布置好，再请朋友来","GH"],["一个人把大街小巷走遍","LK"],["找到一家常去的店，就够了","LH"]]],["想要一样东西的时候——",[["马上去争取","SA"],["不动声色，等最好的时机","SQ"],["开开心心地告诉别人「我想要」","TA"],["放在心里，有就有，没有也行","TQ"]]],["在团队里你是——",[["拿主意的","GS"],["让大家都舒服的","GT"],["单独啃最难那块的","LS"],["安静把活干完的","LT"]]],["选一个傍晚——",[["追着落日一路往前开","AK"],["在自家院子里跑来跑去","AH"],["趴在窗边看远处的灯一盏盏亮","QK"],["窝在暖和的地方打盹","QH"]]]],"AX":["GL","ST","AQ","KH"],"marks":"ⅠⅡⅢⅣ","qno":"观察记录 {i} / {n}"};
+if(location.search.includes("shot"))document.documentElement.classList.add("shot");
+const R=T.R,Q=T.Q,AX=T.AX,root=document.documentElement;
+const flip=(key,idx)=>[...key].map((ch,i)=>idx.includes(i)?AX[i][AX[i][0]===ch?1:0]:ch).join("");
+const $=id=>document.getElementById(id);
+const all=(s,f)=>document.querySelectorAll(s).forEach(f);
+const p2=n=>String(n).padStart(2,"0");
+let step=0,votes=[];
+function stampMeta(){
+  const s=String(Math.floor(Math.random()*900000)+100000),d=new Date();
+  all("[data-serial]",e=>e.textContent=s);
+  all("[data-date]",e=>e.textContent=d.getFullYear()+"."+p2(d.getMonth()+1)+"."+p2(d.getDate()));
+  all("[data-time]",e=>e.textContent=p2(d.getHours())+":"+p2(d.getMinutes()));
+}
+stampMeta();
+const ACC=getComputedStyle(root).getPropertyValue("--accent");
+function show(id){all(".screen",s=>s.classList.toggle("on",s.id===id));scrollTo(0,0)}
+function start(){step=0;votes=[];root.style.setProperty("--accent",ACC);show("s-quiz");render()}
+function render(){
+  const [t,os]=Q[step];
+  $("prog").innerHTML=Q.map((_,i)=>'<i class="'+(i<=step?"d":"")+'"></i>').join("");
+  $("qno").textContent=T.qno.replace("{i}",p2(step+1)).replace("{n}",p2(Q.length));
+  $("qt").textContent=t;
+  $("opts").innerHTML=os.map((o,i)=>'<button class="opt" style="animation-delay:'+i*60+'ms" data-k="'+o[1]+'"><b>'+[...T.marks][i]+'</b><span>'+o[0]+'</span></button>').join("");
+}
+$("opts").addEventListener("click",e=>{
+  const b=e.target.closest(".opt");if(!b||$("opts").dataset.lock)return;
+  $("opts").dataset.lock=1;b.classList.add("pick");votes.push(...b.dataset.k);
+  setTimeout(()=>{delete $("opts").dataset.lock;++step<Q.length?render():finish()},320);
+});
+// 每个维度取票多的一极；平票时听最近一次的选择
+function decide(v){
+  let strength=0;
+  const key=AX.map(ax=>{
+    const a=v.filter(c=>c===ax[0]).length,b=v.filter(c=>c===ax[1]).length;
+    strength+=Math.abs(a-b);
+    if(a!==b)return a>b?ax[0]:ax[1];
+    return [...v].reverse().find(c=>ax.includes(c))||ax[0];
+  }).join("");
+  return {key,strength};
+}
+function finish(){const r=decide(votes);reveal(r.key,r.strength,1900)}
+function reveal(key,strength,wait){
+  const r=R[key];
+  root.style.setProperty("--accent",r.c);root.style.setProperty("--nl",[...r.n].length);
+  all("#s-res [data-f]",e=>{e.textContent=e.dataset.f.split(".").reduce((o,k)=>o[k],r)});
+  $("keys").innerHTML=r.k.map(x=>"<span>"+x+"</span>").join("");
+  all("[data-pct]",e=>e.textContent=Math.min(99,82+strength+Math.floor(Math.random()*2))+"%");
+  all("[data-pal]",e=>e.textContent=R[flip(key,[2])].n);
+  all("[data-foe]",e=>e.textContent=R[flip(key,[0,1,2,3])].n);
+  stampMeta();
+  if(!wait)return show("s-res");
+  show("s-print");setTimeout(()=>show("s-res"),wait);
+}
+const direct=location.hash.slice(1).toUpperCase();
+if(R[direct])reveal(direct,13,0);
+$("start").onclick=start;$("again").onclick=start;
+</script>
+</body>
+</html>

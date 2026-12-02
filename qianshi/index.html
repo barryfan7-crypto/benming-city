@@ -1,0 +1,170 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover,user-scalable=no">
+<title>测一测 · 你的前世职业</title>
+<style>
+:root{
+  --serif:"Songti SC","Noto Serif SC","STSong","SimSun",serif;
+  --sans:-apple-system,"PingFang SC","Helvetica Neue",sans-serif;
+  --kai:"Kaiti SC","STKaiti","KaiTi","Songti SC",serif;
+  --mono:"Courier New",ui-monospace,Menlo,monospace;
+  --grain:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='220' height='220'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.85' numOctaves='3' stitchTiles='stitch'/%3E%3CfeColorMatrix values='0 0 0 0 .2 0 0 0 0 .16 0 0 0 0 .1 0 0 0 .55 0'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E");
+  --grain-c:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='220' height='220'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.85' numOctaves='3' stitchTiles='stitch'/%3E%3CfeColorMatrix values='0 0 0 0 .35 0 0 0 0 .38 0 0 0 0 .42 0 0 0 .32 0'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E");
+  --nl:2;
+}
+*{box-sizing:border-box;margin:0;padding:0;-webkit-tap-highlight-color:transparent}
+html,body{height:100%}
+body{font-family:var(--sans);color:var(--ink);background:var(--desk-bg);min-height:100dvh;display:flex;justify-content:center;
+  padding:max(26px,env(safe-area-inset-top)) 18px max(28px,env(safe-area-inset-bottom))}
+main{width:100%;max-width:400px;display:flex;flex-direction:column}
+.screen{display:none;flex:1;flex-direction:column;animation:in .5s cubic-bezier(.2,.8,.2,1)}
+.screen.on{display:flex}
+@keyframes in{from{opacity:0;transform:translateY(14px)}to{opacity:1;transform:none}}
+em{font-style:normal;color:var(--accent)}
+.btn{margin-top:28px;width:100%;border:0;border-radius:999px;padding:17px;cursor:pointer;font:600 16px var(--sans);letter-spacing:.2em;
+  color:var(--btn-ink,#fff);background:var(--btn);box-shadow:0 10px 22px rgba(0,0,0,.22),inset 0 1px 0 rgba(255,255,255,.25);transition:transform .15s}
+.btn:active{transform:scale(.97)}
+.btn.ghost{background:none;box-shadow:none;color:var(--on-soft);border:1px solid var(--on-soft);margin-top:12px;opacity:.8}
+.foot{margin-top:auto;padding-top:22px;text-align:center;font-size:11px;color:var(--on-soft);letter-spacing:.1em}
+.hint{text-align:center;color:var(--on-soft);font-size:12px;letter-spacing:.12em;margin-top:26px}
+.prog{display:flex;gap:5px;margin:6px 0 30px}
+.prog i{flex:1;height:3px;border-radius:2px;background:var(--on-soft);opacity:.3;transition:.3s}
+.prog i.d{background:var(--on-desk);opacity:1}
+.qno{font:600 12px var(--mono);color:var(--q-accent,var(--accent));letter-spacing:.2em}
+.qt{font-family:var(--serif);font-weight:900;font-size:28px;line-height:1.35;color:var(--on-desk);margin:12px 0 28px;min-height:76px}
+.opts{display:flex;flex-direction:column;gap:12px}
+.opt{text-align:left;border:0;cursor:pointer;border-radius:8px;padding:17px 18px;font:15px/1.5 var(--sans);color:var(--ink);
+  background:var(--opt-bg);background-blend-mode:multiply,normal;box-shadow:0 6px 14px rgba(0,0,0,var(--sh,.3));
+  display:flex;gap:12px;align-items:baseline;transition:transform .18s cubic-bezier(.2,.8,.2,1),box-shadow .18s;
+  animation:in .45s cubic-bezier(.2,.8,.2,1) backwards}
+.opt b{font-family:var(--serif);color:var(--q-accent,var(--accent));font-size:14px;min-width:1em}
+.opt:active,.opt.pick{transform:translateX(6px) rotate(.4deg);box-shadow:0 2px 6px rgba(0,0,0,.3),inset 0 0 0 1.5px var(--q-accent,var(--accent))}
+.loading{align-items:center;justify-content:center;gap:20px;color:var(--on-desk)}
+.loading p{font-family:var(--serif);font-size:17px;letter-spacing:.3em}
+.ld{width:180px;height:3px;border-radius:2px;background:color-mix(in srgb,var(--on-soft) 35%,transparent);overflow:hidden}
+.ld i{display:block;height:100%;width:0;background:var(--on-desk);animation:ld 1.7s cubic-bezier(.3,.6,.3,1) forwards}
+@keyframes ld{to{width:100%}}
+.name{font-family:var(--serif);font-weight:900;line-height:1.1}
+.desc{font-size:13.5px;line-height:1.9;text-align:justify}
+.keys{display:flex;gap:8px;flex-wrap:wrap}
+.stats{display:grid;grid-template-columns:1fr 1fr 1fr;gap:6px}
+.stats div{font-size:10px;color:var(--soft);letter-spacing:.08em}
+.stats strong{display:block;font-size:15px;color:var(--ink);margin-top:4px;line-height:1.3}
+.stats .hot strong{color:var(--accent)}
+.rough{filter:url(#rough)}
+html.shot *{animation:none!important}
+html.shot .hint,html.shot #again,html.shot .foot{display:none}
+
+html{--desk-bg:radial-gradient(120% 70% at 50% 0,#34483b,transparent 60%),var(--grain),#1a251f;--on-desk:#eadfc4;--on-soft:#8fa093;
+  --ink:#2a2318;--soft:#6d5f45;--accent:#a3271f;--q-accent:#d9a441;--btn:linear-gradient(180deg,#b8362b,#8c2219);
+  --opt-bg:var(--grain),linear-gradient(170deg,#eddcb0,#dcc68f)}
+.folder{position:relative;padding-top:24px;transform:rotate(.5deg);filter:drop-shadow(0 18px 24px rgba(0,0,0,.5)) drop-shadow(0 2px 3px rgba(0,0,0,.35))}
+.tab{position:absolute;top:0;left:20px;height:28px;padding:7px 18px 0;background:var(--grain),#cfae6a;background-blend-mode:multiply;border-radius:7px 7px 0 0;
+  font:700 11px var(--mono);letter-spacing:.2em;color:#4a3a1c}
+.paper{position:relative;background:var(--grain),linear-gradient(175deg,#eddcb0,#dcc68f);background-blend-mode:multiply,normal;border-radius:3px 9px 9px 9px;padding:24px 20px 22px 40px}
+.paper::before{content:"";position:absolute;left:14px;top:60px;width:11px;height:11px;border-radius:50%;background:#1a251f;
+  box-shadow:inset 0 2px 3px #000,0 110px 0 #1a251f,0 220px 0 #1a251f,0 330px 0 #1a251f}
+.clip{position:absolute;top:-12px;right:44px;width:15px;height:52px;border:2.5px solid #9aa1a8;border-radius:9px;box-shadow:1px 2px 2px rgba(0,0,0,.35)}
+.clip::after{content:"";position:absolute;left:2px;right:2px;top:7px;bottom:-9px;border:2.5px solid #b9bfc5;border-top:0;border-radius:0 0 7px 7px}
+.hd{display:flex;justify-content:space-between;font:700 11px var(--mono);letter-spacing:.14em;padding-bottom:8px;border-bottom:2px solid var(--ink);position:relative}
+.hd::after{content:"";position:absolute;left:0;right:0;bottom:-5px;border-bottom:1px solid var(--ink)}
+.hd b{color:var(--accent)}
+.cover h1{font-family:var(--serif);font-weight:900;font-size:42px;line-height:1.15;margin:28px 0 12px}
+.cover .paper p{font-size:14px;line-height:1.75;color:var(--soft)}
+.form{margin-top:22px}
+.form div{display:flex;align-items:baseline;gap:10px;padding:9px 0;border-bottom:1px dotted #9c8758;font:12px var(--mono);color:var(--soft)}
+.form dd{font:700 17px var(--serif);color:var(--ink)}
+.form dd.q{color:var(--accent);letter-spacing:.3em}
+.k{margin-top:24px;font:11px var(--mono);letter-spacing:.2em;color:var(--soft)}
+.name{font-size:min(74px,calc(216px / var(--nl)));margin-top:14px;letter-spacing:.04em}
+.en{font:700 12px var(--mono);letter-spacing:.2em;color:var(--accent);margin-top:8px}
+.tag{font:700 18px/1.55 var(--serif);margin-top:18px}
+.desc{color:#4a3f2c;margin-top:10px}
+.keys{margin-top:16px}.keys span{font-size:12px;padding:3px 10px;border:1px solid var(--ink);border-radius:2px;font-family:var(--mono)}
+.seal{position:absolute;right:14px;top:52px;border:3px solid var(--accent);color:var(--accent);padding:3px 10px 4px;font:900 21px var(--serif);letter-spacing:.24em;
+  transform:rotate(-13deg);mix-blend-mode:multiply;opacity:.78;border-radius:4px}
+.seal small{display:block;font:700 8px var(--mono);letter-spacing:.1em;text-align:center}
+.stats{margin-top:20px;padding-top:14px;border-top:2px solid var(--ink)}
+.stats strong{font-family:var(--serif);font-size:17px}
+</style>
+</head>
+<body>
+<svg width="0" height="0" style="position:absolute"><filter id="rough"><feTurbulence baseFrequency=".9" numOctaves="2" result="t"/><feDisplacementMap in="SourceGraphic" in2="t" scale="2.4"/></filter></svg>
+<main>
+<section class="screen cover on" id="s-cover"><div class="folder"><div class="tab">卷宗 · 前世</div><div class="paper"><i class="clip"></i>
+<div class="hd"><span>前世人事档案</span><b>编号 <span data-serial></span></b></div>
+<h1>上辈子，<br>你靠<em>什么</em><br>吃饭？</h1>
+<p>有些本事不是这辈子才学会的。<br>8 个问题，把你那份尘封的档案调出来。</p>
+<dl class="form"><div><dt>姓　　名</dt><dd>（你）</dd></div><div><dt>前世职业</dt><dd class="q">？？？</dd></div></dl></div></div>
+<button class="btn" id="start">调 阅 档 案</button><p class="foot">仅供娱乐 · 别太当真，但可以当回事</p></section>
+<section class="screen" id="s-quiz"><div class="prog" id="prog"></div><div class="qno" id="qno"></div><h2 class="qt" id="qt"></h2><div class="opts" id="opts"></div></section>
+<section class="screen loading" id="s-print"><div class="ld"><i></i></div><p>正在调档</p></section>
+<section class="screen" id="s-res"><div class="folder"><div class="tab">卷宗 · 前世</div><div class="paper"><i class="clip"></i>
+<div class="hd"><span>前世人事档案</span><b>编号 <span data-serial></span></b></div>
+<div class="seal rough">已核实<small data-date></small></div>
+<div class="k">前世职业</div><div class="name" data-f="n"></div><div class="en" data-f="en"></div>
+<div class="tag" data-f="tag"></div><p class="desc" data-f="d"></p><div class="keys" id="keys"></div><div class="stats"><div class="hot">吻合度<strong data-pct></strong></div><div>前世搭档<strong data-pal></strong></div><div>前世冤家<strong data-foe></strong></div></div></div></div>
+<p class="hint">截图保存你的档案 · 发给上辈子认识的人</p><button class="btn ghost" id="again">再 测 一 次</button></section>
+</main>
+<script>const T={"R":{"OPBR":{"n":"镖师","en":"清 · 山西平遥","c":"#8c2219","tag":"答应送到的，你一定送到。","d":"你上辈子走镖，一趟就是几千里。你话不多，但说出口的就是字据。同行敬你，不是因为你拳脚硬，是因为你从不丢货、不丢人、不丢信用。这辈子你还是那样：别人把事交给你，就可以睡个好觉。","k":["守信","扛事","走得远"],"x":{}},"OPBX":{"n":"江湖侠客","en":"宋 · 行踪不定","c":"#7a2a2a","tag":"路见不平这种事，你上辈子就管不住自己。","d":"你上辈子没有固定的住处，哪里有热闹往哪里去，哪里有不公往哪里站。你朋友遍天下，欠你一顿酒的人能排到城门口。这辈子你依然见不得人受欺负，也依然受不了被规矩捆着。","k":["仗义","不服管","朋友多"],"x":{}},"OPMR":{"n":"使臣","en":"汉 · 长安出塞","c":"#27425f","tag":"你上辈子，是替一个国家说话的人。","d":"你持节出使，在别人的地盘上不卑不亢。你懂得什么时候寸步不让，什么时候给人台阶。这辈子你还是那个最会谈事的人：分寸感是你的天赋，体面是你的底线。","k":["有分寸","会谈事","见过世面"],"x":{}},"OPMX":{"n":"说书人","en":"明 · 走码头","c":"#a8562a","tag":"一块醒木一张嘴，你能让整条街停下来。","d":"你上辈子靠一张嘴吃饭，走到哪说到哪。同一个故事，你每次讲都不一样，因为你会看人下菜碟。这辈子你依然是饭桌上最会讲的那个——一件小事从你嘴里出来，就成了段子。","k":["会讲","有梗","场面人"],"x":{}},"OSBR":{"n":"驿站信使","en":"唐 · 八百里加急","c":"#3d5a80","tag":"你上辈子跑死过三匹马，没误过一封信。","d":"你一个人在路上，风雨兼程，只为把一件事准时送到。没人看见你吃的苦，你也不说。这辈子你还是这样：不抢功，不喊累，但期限到了，事情一定在。","k":["准时","能扛","不声张"],"x":{}},"OSBX":{"n":"采药人","en":"年代不详 · 深山","c":"#4f6f3a","tag":"悬崖上的那一株，只有你敢去摘。","d":"你上辈子独来独往，在山里一待就是半个月。你认得每一种草，听得懂天气。你不怕险，只怕无聊。这辈子你依然喜欢一个人去没人去的地方，把别人不敢碰的事做成。","k":["胆大","独行","懂门道"],"x":{}},"OSMR":{"n":"游方郎中","en":"明 · 走村串镇","c":"#3f7a6a","tag":"你上辈子背着药箱，走到哪治到哪。","d":"你不坐堂，因为你知道最需要你的人走不到医馆。你耐心、细致，看病先看人。诊金有就收，没有就算了。这辈子你还是那个朋友一有事就先找你的人，因为你真的会听。","k":["心细","肯帮人","稳"],"x":{}},"OSMX":{"n":"云游诗人","en":"唐 · 在路上","c":"#2f6f73","tag":"你上辈子的家当，就是一壶酒和半卷诗。","d":"你走到哪写到哪，不为功名，只为痛快。你看月亮能看一夜，交朋友只看投不投缘。这辈子你依然对「应该」两个字过敏，依然会为一阵风、一句话突然出发。","k":["自由","浪漫","不解释"],"x":{}},"IPBR":{"n":"酒楼掌勺","en":"宋 · 汴京","c":"#b23a2a","tag":"火候这件事，你上辈子就比别人准。","d":"你守着一口灶，把寻常的菜做出了名堂。你讲规矩，盐多一分都不行，徒弟怕你也服你。你关心人的方式就是让人吃饱。这辈子你依然是那个把一群人照顾得妥妥帖帖的人。","k":["讲究","会照顾人","有烟火气"],"x":{}},"IPBX":{"n":"客栈掌柜","en":"明 · 龙门道口","c":"#8a5a2b","tag":"南来北往的人，都在你这儿歇过脚。","d":"你上辈子开店，三教九流都打过交道。你眼睛毒，谁是好人一眼就知道；你心也大，赊账的熟客从不催。这辈子你还是那个攒局的人，谁来了都有位置、有酒、有话聊。","k":["爽快","识人","有江湖气"],"x":{}},"IPMR":{"n":"私塾先生","en":"清 · 江南小镇","c":"#4a5d4f","tag":"你上辈子教过的学生，后来都记得你。","d":"你守着一间学堂，把一届届孩子送出去。你严，戒尺是真打；你也软，谁家交不起束脩你就装不知道。这辈子你依然爱操心，依然是那个把道理讲得最明白的人。","k":["有耐心","讲道理","爱操心"],"x":{}},"IPMX":{"n":"戏班名角","en":"清 · 京城","c":"#9c3b6a","tag":"你一开嗓，满堂都是你的。","d":"你上辈子活在台上，一个眼神就能让全场安静。台下你脾气不小，但没人怪你，因为你对自己更狠。这辈子你依然需要被看见，也依然配得上被看见。","k":["有光","有脾气","对自己狠"],"x":{}},"ISBR":{"n":"铸剑师","en":"春秋 · 越地","c":"#5a5f66","tag":"一把剑打三年，你不觉得久。","d":"你上辈子守着炉火，把一件事做到了极致。你不爱说话，作品替你说。你相信慢，相信反复，相信功夫不会骗人。这辈子你还是那个一做事就忘了时间的人。","k":["专注","耐得住","手艺人"],"x":{}},"ISBX":{"n":"酿酒师","en":"年代不详 · 河边小村","c":"#a0672a","tag":"你上辈子的酒，没有方子，全凭感觉。","d":"你一个人守着几口缸，等时间把粮食变成别的东西。你做事不按配方，今年和去年永远不一样。来求酒的人很多，你看顺眼才给。这辈子你依然随性，也依然有真本事。","k":["随性","有天分","看心情"],"x":{}},"ISMR":{"n":"史官","en":"汉 · 兰台","c":"#5b4a3a","tag":"别人写故事，你上辈子写的是事实。","d":"你坐在藏书的地方，一笔一笔把发生过的事记下来，不多一字，不改一字。你记性好，原则硬，不怕得罪人。这辈子你依然较真，依然是那个最后被证明说对了的人。","k":["较真","记性好","有原则"],"x":{}},"ISMX":{"n":"山中画师","en":"元 · 富春江畔","c":"#3f6b6b","tag":"你上辈子画了一辈子山，没卖过几张。","d":"你躲进山里，不是因为失意，是因为山里安静。你画画只为自己高兴，画完随手送人。世人说你怪，你也懒得解释。这辈子你依然需要大片独处的时间，依然有自己的世界。","k":["清静","有才气","活在自己的世界"],"x":{}}},"Q":[["如果回到古代，你最想住在——",[["热闹的码头边，天天有新面孔","OP"],["路上，一匹马一个包袱","OS"],["闹市里的铺子，街坊都认识","IP"],["山脚下的小院，没人打扰","IS"]]],["你做事的方式更像——",[["按部就班，把手上功夫练扎实","BR"],["不看图纸，凭手感来","BX"],["先想清楚章法，再动手","MR"],["灵感来了再说，不按套路","MX"]]],["给你一笔盘缠，你会——",[["买匹好马，和一把趁手的家伙","OB"],["买张地图，去看没见过的人和地方","OM"],["盘个铺面，置办一套好工具","IB"],["买一屋子书，关起门来读","IM"]]],["在一群人里，你通常是——",[["把事情安排妥当的那个","PR"],["带头起哄、活跃气氛的那个","PX"],["默默把自己那份做好的那个","SR"],["坐一会儿就想溜的那个","SX"]]],["遇到一条没人走过的岔路——",[["先打听清楚，再走","OR"],["走了再说，迷路也算风景","OX"],["不走，原路最稳妥","IR"],["不走，但忍不住琢磨那边有什么","IX"]]],["你最拿得出手的本事是——",[["做一桌好菜，把人照顾好","PB"],["会说话，三两句让人听进去","PM"],["手巧，东西到你手里就能修好","SB"],["坐得住，能一个人琢磨很久","SM"]]],["理想的一天怎么过？",[["出门见几拨人，谈成一件事","OP"],["一个人走很远的路","OS"],["家里来客，热热闹闹一桌","IP"],["关上门，谁也别找我","IS"]]],["别人评价你，哪句最准？",[["踏实，交给你就放心","BR"],["野，但真有两下子","BX"],["讲究，心里有杆秤","MR"],["想法多，谁也猜不透","MX"]]]],"AX":["OI","PS","BM","RX"],"marks":"甲乙丙丁","qno":"第 {i} 问 / 共 {n} 问"};
+if(location.search.includes("shot"))document.documentElement.classList.add("shot");
+const R=T.R,Q=T.Q,AX=T.AX,root=document.documentElement;
+const flip=(key,idx)=>[...key].map((ch,i)=>idx.includes(i)?AX[i][AX[i][0]===ch?1:0]:ch).join("");
+const $=id=>document.getElementById(id);
+const all=(s,f)=>document.querySelectorAll(s).forEach(f);
+const p2=n=>String(n).padStart(2,"0");
+let step=0,votes=[];
+function stampMeta(){
+  const s=String(Math.floor(Math.random()*900000)+100000),d=new Date();
+  all("[data-serial]",e=>e.textContent=s);
+  all("[data-date]",e=>e.textContent=d.getFullYear()+"."+p2(d.getMonth()+1)+"."+p2(d.getDate()));
+  all("[data-time]",e=>e.textContent=p2(d.getHours())+":"+p2(d.getMinutes()));
+}
+stampMeta();
+const ACC=getComputedStyle(root).getPropertyValue("--accent");
+function show(id){all(".screen",s=>s.classList.toggle("on",s.id===id));scrollTo(0,0)}
+function start(){step=0;votes=[];root.style.setProperty("--accent",ACC);show("s-quiz");render()}
+function render(){
+  const [t,os]=Q[step];
+  $("prog").innerHTML=Q.map((_,i)=>'<i class="'+(i<=step?"d":"")+'"></i>').join("");
+  $("qno").textContent=T.qno.replace("{i}",p2(step+1)).replace("{n}",p2(Q.length));
+  $("qt").textContent=t;
+  $("opts").innerHTML=os.map((o,i)=>'<button class="opt" style="animation-delay:'+i*60+'ms" data-k="'+o[1]+'"><b>'+[...T.marks][i]+'</b><span>'+o[0]+'</span></button>').join("");
+}
+$("opts").addEventListener("click",e=>{
+  const b=e.target.closest(".opt");if(!b||$("opts").dataset.lock)return;
+  $("opts").dataset.lock=1;b.classList.add("pick");votes.push(...b.dataset.k);
+  setTimeout(()=>{delete $("opts").dataset.lock;++step<Q.length?render():finish()},320);
+});
+// 每个维度取票多的一极；平票时听最近一次的选择
+function decide(v){
+  let strength=0;
+  const key=AX.map(ax=>{
+    const a=v.filter(c=>c===ax[0]).length,b=v.filter(c=>c===ax[1]).length;
+    strength+=Math.abs(a-b);
+    if(a!==b)return a>b?ax[0]:ax[1];
+    return [...v].reverse().find(c=>ax.includes(c))||ax[0];
+  }).join("");
+  return {key,strength};
+}
+function finish(){const r=decide(votes);reveal(r.key,r.strength,1900)}
+function reveal(key,strength,wait){
+  const r=R[key];
+  root.style.setProperty("--accent",r.c);root.style.setProperty("--nl",[...r.n].length);
+  all("#s-res [data-f]",e=>{e.textContent=e.dataset.f.split(".").reduce((o,k)=>o[k],r)});
+  $("keys").innerHTML=r.k.map(x=>"<span>"+x+"</span>").join("");
+  all("[data-pct]",e=>e.textContent=Math.min(99,82+strength+Math.floor(Math.random()*2))+"%");
+  all("[data-pal]",e=>e.textContent=R[flip(key,[2])].n);
+  all("[data-foe]",e=>e.textContent=R[flip(key,[0,1,2,3])].n);
+  stampMeta();
+  if(!wait)return show("s-res");
+  show("s-print");setTimeout(()=>show("s-res"),wait);
+}
+const direct=location.hash.slice(1).toUpperCase();
+if(R[direct])reveal(direct,13,0);
+$("start").onclick=start;$("again").onclick=start;
+</script>
+</body>
+</html>

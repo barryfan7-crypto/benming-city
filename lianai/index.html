@@ -1,0 +1,162 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover,user-scalable=no">
+<title>测一测 · 你是哪种恋人</title>
+<style>
+:root{
+  --serif:"Songti SC","Noto Serif SC","STSong","SimSun",serif;
+  --sans:-apple-system,"PingFang SC","Helvetica Neue",sans-serif;
+  --kai:"Kaiti SC","STKaiti","KaiTi","Songti SC",serif;
+  --mono:"Courier New",ui-monospace,Menlo,monospace;
+  --grain:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='220' height='220'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.85' numOctaves='3' stitchTiles='stitch'/%3E%3CfeColorMatrix values='0 0 0 0 .2 0 0 0 0 .16 0 0 0 0 .1 0 0 0 .55 0'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E");
+  --grain-c:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='220' height='220'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.85' numOctaves='3' stitchTiles='stitch'/%3E%3CfeColorMatrix values='0 0 0 0 .35 0 0 0 0 .38 0 0 0 0 .42 0 0 0 .32 0'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E");
+  --nl:2;
+}
+*{box-sizing:border-box;margin:0;padding:0;-webkit-tap-highlight-color:transparent}
+html,body{height:100%}
+body{font-family:var(--sans);color:var(--ink);background:var(--desk-bg);min-height:100dvh;display:flex;justify-content:center;
+  padding:max(26px,env(safe-area-inset-top)) 18px max(28px,env(safe-area-inset-bottom))}
+main{width:100%;max-width:400px;display:flex;flex-direction:column}
+.screen{display:none;flex:1;flex-direction:column;animation:in .5s cubic-bezier(.2,.8,.2,1)}
+.screen.on{display:flex}
+@keyframes in{from{opacity:0;transform:translateY(14px)}to{opacity:1;transform:none}}
+em{font-style:normal;color:var(--accent)}
+.btn{margin-top:28px;width:100%;border:0;border-radius:999px;padding:17px;cursor:pointer;font:600 16px var(--sans);letter-spacing:.2em;
+  color:var(--btn-ink,#fff);background:var(--btn);box-shadow:0 10px 22px rgba(0,0,0,.22),inset 0 1px 0 rgba(255,255,255,.25);transition:transform .15s}
+.btn:active{transform:scale(.97)}
+.btn.ghost{background:none;box-shadow:none;color:var(--on-soft);border:1px solid var(--on-soft);margin-top:12px;opacity:.8}
+.foot{margin-top:auto;padding-top:22px;text-align:center;font-size:11px;color:var(--on-soft);letter-spacing:.1em}
+.hint{text-align:center;color:var(--on-soft);font-size:12px;letter-spacing:.12em;margin-top:26px}
+.prog{display:flex;gap:5px;margin:6px 0 30px}
+.prog i{flex:1;height:3px;border-radius:2px;background:var(--on-soft);opacity:.3;transition:.3s}
+.prog i.d{background:var(--on-desk);opacity:1}
+.qno{font:600 12px var(--mono);color:var(--q-accent,var(--accent));letter-spacing:.2em}
+.qt{font-family:var(--serif);font-weight:900;font-size:28px;line-height:1.35;color:var(--on-desk);margin:12px 0 28px;min-height:76px}
+.opts{display:flex;flex-direction:column;gap:12px}
+.opt{text-align:left;border:0;cursor:pointer;border-radius:8px;padding:17px 18px;font:15px/1.5 var(--sans);color:var(--ink);
+  background:var(--opt-bg);background-blend-mode:multiply,normal;box-shadow:0 6px 14px rgba(0,0,0,var(--sh,.3));
+  display:flex;gap:12px;align-items:baseline;transition:transform .18s cubic-bezier(.2,.8,.2,1),box-shadow .18s;
+  animation:in .45s cubic-bezier(.2,.8,.2,1) backwards}
+.opt b{font-family:var(--serif);color:var(--q-accent,var(--accent));font-size:14px;min-width:1em}
+.opt:active,.opt.pick{transform:translateX(6px) rotate(.4deg);box-shadow:0 2px 6px rgba(0,0,0,.3),inset 0 0 0 1.5px var(--q-accent,var(--accent))}
+.loading{align-items:center;justify-content:center;gap:20px;color:var(--on-desk)}
+.loading p{font-family:var(--serif);font-size:17px;letter-spacing:.3em}
+.ld{width:180px;height:3px;border-radius:2px;background:color-mix(in srgb,var(--on-soft) 35%,transparent);overflow:hidden}
+.ld i{display:block;height:100%;width:0;background:var(--on-desk);animation:ld 1.7s cubic-bezier(.3,.6,.3,1) forwards}
+@keyframes ld{to{width:100%}}
+.name{font-family:var(--serif);font-weight:900;line-height:1.1}
+.desc{font-size:13.5px;line-height:1.9;text-align:justify}
+.keys{display:flex;gap:8px;flex-wrap:wrap}
+.stats{display:grid;grid-template-columns:1fr 1fr 1fr;gap:6px}
+.stats div{font-size:10px;color:var(--soft);letter-spacing:.08em}
+.stats strong{display:block;font-size:15px;color:var(--ink);margin-top:4px;line-height:1.3}
+.stats .hot strong{color:var(--accent)}
+.rough{filter:url(#rough)}
+html.shot *{animation:none!important}
+html.shot .hint,html.shot #again,html.shot .foot{display:none}
+
+html{--desk-bg:radial-gradient(90% 60% at 20% 0,#f4ece4,transparent 70%),var(--grain),linear-gradient(160deg,#e6dace,#d3c1b2);--on-desk:#3a2e2a;--on-soft:#8c7a70;
+  --ink:#2b2523;--soft:#8a7b74;--accent:#d2567a;--btn:linear-gradient(180deg,color-mix(in srgb,var(--accent) 88%,#fff),color-mix(in srgb,var(--accent) 86%,#000));
+  --opt-bg:var(--grain-c),#fffdf8;--sh:.13}
+.pola{position:relative;background:var(--grain-c),#fdfbf6;background-blend-mode:multiply;padding:14px 14px 20px;border-radius:3px;transform:rotate(-1.6deg);
+  box-shadow:0 1px 2px rgba(0,0,0,.2),0 18px 32px rgba(80,50,40,.3)}
+.tape{position:absolute;top:-13px;left:50%;width:96px;height:27px;transform:translateX(-50%) rotate(-3deg);z-index:2;
+  background:repeating-linear-gradient(90deg,rgba(255,255,255,.18) 0 3px,transparent 3px 6px),rgba(226,198,130,.78);box-shadow:0 1px 2px rgba(0,0,0,.15)}
+.photo{position:relative;aspect-ratio:1/.86;overflow:hidden;display:flex;flex-direction:column;justify-content:flex-end;padding:18px;color:#fff;
+  background:var(--grain),radial-gradient(70% 55% at 22% 18%,rgba(255,255,255,.55),transparent 65%),
+  linear-gradient(150deg,color-mix(in srgb,var(--accent) 45%,#fff),var(--accent) 52%,color-mix(in srgb,var(--accent) 55%,#1a0d18));
+  background-blend-mode:overlay,normal,normal;box-shadow:inset 0 0 46px rgba(0,0,0,.4)}
+.photo::after{content:"";position:absolute;inset:0;background:radial-gradient(45% 80% at 104% 60%,rgba(255,176,90,.75),transparent 70%);mix-blend-mode:screen}
+.photo>*{position:relative;z-index:1}
+.photo .k{font:600 11px var(--sans);letter-spacing:.3em;opacity:.85}
+.photo h1{font:900 40px/1.18 var(--serif);text-shadow:0 2px 12px rgba(0,0,0,.3)}
+.name{font-size:min(58px,calc(258px / var(--nl)));text-shadow:0 2px 14px rgba(0,0,0,.35);margin-top:4px}
+.en{font:700 10px var(--sans);letter-spacing:.34em;opacity:.9;margin-top:8px}
+.cap{font:22px/1.5 var(--kai);margin-top:14px;padding:0 4px;color:#3a302c}
+.cap small{display:block;font:11px var(--sans);color:var(--soft);letter-spacing:.14em;margin-top:6px}
+.note{position:relative;margin:-6px 10px 0 14px;padding:22px 18px 16px;transform:rotate(1.1deg);
+  background:repeating-linear-gradient(transparent 0 25.6px,rgba(90,120,170,.22) 25.6px 26.65px) 0 14px,var(--grain-c),#fffef9;background-blend-mode:normal,multiply,normal;
+  box-shadow:0 10px 22px rgba(80,50,40,.22)}
+.note .desc{line-height:26.65px;color:#3d3531}
+.keys{margin-top:12px}.keys span{font-size:12px;padding:3px 11px;border-radius:999px;background:color-mix(in srgb,var(--accent) 16%,#fff);color:color-mix(in srgb,var(--accent) 70%,#000)}
+.stats{margin-top:16px;padding-top:12px;border-top:1px dashed #cbbfb6;grid-template-columns:.6fr 1.2fr 1.2fr}
+.stats strong{font-family:var(--kai);font-size:15px}
+</style>
+</head>
+<body>
+<svg width="0" height="0" style="position:absolute"><filter id="rough"><feTurbulence baseFrequency=".9" numOctaves="2" result="t"/><feDisplacementMap in="SourceGraphic" in2="t" scale="2.4"/></filter></svg>
+<main>
+<section class="screen cover on" id="s-cover"><div class="pola"><i class="tape"></i><div class="photo"><div class="k">LOVE TYPE · 16</div>
+<h1>谈起恋爱，<br>你是哪一种人？</h1></div>
+<div class="cap">有人爱得很吵，有人爱得很轻。<small>8 道题 · 1 分钟 · 洗出你的恋爱底片</small></div></div>
+<button class="btn" id="start">按 下 快 门</button><p class="foot">仅供娱乐 · 别太当真，但可以当回事</p></section>
+<section class="screen" id="s-quiz"><div class="prog" id="prog"></div><div class="qno" id="qno"></div><h2 class="qt" id="qt"></h2><div class="opts" id="opts"></div></section>
+<section class="screen loading" id="s-print"><div class="ld"><i></i></div><p>显影中</p></section>
+<section class="screen" id="s-res"><div class="pola"><i class="tape"></i><div class="photo"><div class="k">你 的 恋 爱 类 型</div>
+<div class="name" data-f="n"></div><div class="en" data-f="en"></div></div>
+<div class="cap"><span data-f="tag"></span><small><span data-date></span> · No.<span data-serial></span></small></div></div>
+<div class="note"><p class="desc" data-f="d"></p><div class="keys" id="keys"></div><div class="stats"><div class="hot">准确度<strong data-pct></strong></div><div>最合拍<strong data-pal></strong></div><div>最磨合<strong data-foe></strong></div></div></div>
+<p class="hint">截图保存 · 发给那个该看到的人</p><button class="btn ghost" id="again">再 测 一 次</button></section>
+</main>
+<script>const T={"R":{"ANES":{"n":"直球型恋人","en":"STRAIGHT SHOOTER","c":"#e0527a","tag":"喜欢就说，想你就来，你的爱从不拐弯。","d":"你爱一个人的时候，全世界都知道。你不玩欲擒故纵，不让对方猜。早安晚安、想你爱你，你说得理直气壮。和你恋爱的人最幸运的是：永远不用怀疑自己有没有被爱着。","k":["热烈","坦荡","给足安全感"],"x":{}},"ANED":{"n":"投喂型恋人","en":"THE FEEDER","c":"#e07a3f","tag":"你的「我爱你」，是一句「吃了吗」。","d":"你表达喜欢的方式是行动：送饭、接人、把对方随口提的东西买回来。你黏人，但黏得很实在。你不太会说漂亮话，可对方的冰箱、购物车和胃，都替你说了。","k":["行动派","黏人","会疼人"],"x":{}},"ANRS":{"n":"课代表型恋人","en":"THE PLANNER","c":"#3f7fc4","tag":"谈恋爱这件事，你是认真做了功课的。","d":"你主动、上心，还很讲道理。有问题当天聊，有矛盾摆上桌面。你会记得对方说过的每个雷点，然后认真避开。你要的不是轰轰烈烈，是两个人越来越合拍。","k":["认真","爱沟通","有规划"],"x":{}},"ANRD":{"n":"操心型恋人","en":"THE CARETAKER","c":"#4a8a6a","tag":"你嘴上嫌麻烦，手上全都安排好了。","d":"对方的体检、行程、充电线，你都记着。你黏人的方式是把自己塞进对方生活的每个缝里。你不擅长说软话，但只要你在，对方的日子就不会乱。","k":["靠谱","细致","闲不下来"],"x":{}},"ALES":{"n":"氛围型恋人","en":"THE ROMANTIC","c":"#b05ac4","tag":"你能把一个普通的晚上，过成值得记住的一天。","d":"你主动、会说，也懂浪漫，但你需要自己的空间。你相信爱情要有仪式感，更要有呼吸感。和你在一起的人会发现：被你认真对待的时候，像被一整个春天喜欢着。","k":["浪漫","会表达","要空间"],"x":{}},"ALED":{"n":"惊喜型恋人","en":"THE SURPRISER","c":"#e0a23f","tag":"你消失两天，是去准备一个大的。","d":"你不爱天天腻着，但你的心思一点没少。你记得对方很久以前提过的一句话，然后某天突然让它成真。你的爱不在聊天记录里，在那些「你怎么知道」的瞬间。","k":["有心思","独立","行动浪漫"],"x":{}},"ALRS":{"n":"坦白局型恋人","en":"THE HONEST ONE","c":"#3f6fa8","tag":"你要的感情，是可以什么都说的那种。","d":"你主动、清醒，有话直说。你不会为了气氛咽下不舒服，也不会让问题过夜。你尊重对方的空间，也守着自己的。和你恋爱很省心：你说的就是你想的。","k":["清醒","直接","边界清楚"],"x":{}},"ALRD":{"n":"搭档型恋人","en":"THE PARTNER","c":"#3f8a8a","tag":"你要找的不是另一半，是并肩的人。","d":"你把恋爱当成两个完整的人合伙过日子。你主动承担，各自的事各自做好，对方有事你顶上。你不说甜话，但账单、搬家、深夜的急诊，你都在。","k":["可靠","独立","能共事"],"x":{}},"WNES":{"n":"小猫型恋人","en":"THE KITTEN","c":"#e87aa0","tag":"你不主动，但被你黏上就甩不掉了。","d":"你要对方先走过来，然后你就把整颗心摊开。你爱撒娇，爱表达，高兴和委屈都写在脸上。你需要很多回应，也会给出很多柔软。被你依赖是一种会上瘾的感觉。","k":["爱撒娇","敏感","很会爱"],"x":{}},"WNED":{"n":"小尾巴型恋人","en":"THE SHADOW","c":"#c48a5a","tag":"你不说，但你一直在旁边。","d":"你不太会开口，喜欢一个人的方式是跟着：陪 TA 加班，陪 TA 排队，陪 TA 做所有无聊的事。你心思细，对方少吃一口你都看得出来。你的爱很安静，但从不缺席。","k":["陪伴","细心","安静"],"x":{}},"WNRS":{"n":"傲娇型恋人","en":"THE TSUNDERE","c":"#c4567a","tag":"你说「随便」，意思是「你最好猜对」。","d":"你心里在乎得要命，嘴上偏不承认。你等对方来找你，来了又要讲道理。你讲得头头是道，其实只是想被哄。看穿你的人会发现：你硬的只有那张嘴。","k":["嘴硬","心软","要人哄"],"x":{}},"WNRD":{"n":"细水长流型恋人","en":"THE SLOW BURN","c":"#5a8a7a","tag":"你慢热，但你的喜欢保质期很长。","d":"你不冲动，不说大话，确认了才靠近。一旦认定，你就把对方当家人。你会默默把日子过好：记得交水电费，记得对方爸妈的生日。你的爱不烫，但一直是温的。","k":["慢热","长情","顾家"],"x":{}},"WLES":{"n":"月亮型恋人","en":"THE MOON","c":"#7a6ac4","tag":"你的喜欢，常常只有你自己知道。","d":"你感受很深，却习惯远远看着。你会为对方写很长的话，然后只发出去一句。你需要独处，也需要被懂。真正走近你的人会收到一份很少见的东西：毫无保留的温柔。","k":["细腻","克制","需要被懂"],"x":{}},"WLED":{"n":"树洞型恋人","en":"THE LISTENER","c":"#6a9a8a","tag":"你话不多，可对方什么都愿意跟你说。","d":"你不追问，不评判，对方累了你就递杯水。你给人很大的空间，也把人照顾得很好。你的爱没有压迫感，像一间随时可以回来的屋子。","k":["包容","温柔","不黏人"],"x":{}},"WLRS":{"n":"理智型恋人","en":"THE REALIST","c":"#4a6a8a","tag":"你可以很爱一个人，同时保持清醒。","d":"你不会为了恋爱丢掉自己。你等对方表态，然后认真谈：我们合适吗，能走多远。你的话不甜，但句句算数。和你在一起的人会慢慢明白，被你选择是件很郑重的事。","k":["清醒","有原则","说话算数"],"x":{}},"WLRD":{"n":"冰山型恋人","en":"THE ICEBERG","c":"#4a7a9a","tag":"你露出来的只是一角，底下全是在乎。","d":"你看起来冷，不主动，不黏人，不说情话。可对方的事你样样记得，该出现的时候从不迟到。你需要有人有耐心等你化开——化开之后，你比谁都暖。","k":["外冷内热","慢","靠得住"],"x":{}}},"Q":[["喜欢上一个人，你会——",[["主动找话题，恨不得天天聊","AN"],["主动约，但各自忙的时候不打扰","AL"],["等对方先开口，然后秒回","WN"],["放在心里，顺其自然","WL"]]],["对方心情不好，你会——",[["抱抱 TA，说一句「有我在」","ES"],["什么也不问，买 TA 爱吃的送过去","ED"],["陪 TA 把问题一条条聊清楚","RS"],["直接动手，把麻烦解决掉","RD"]]],["第一次约会，你更可能——",[["挑一个有氛围的地方，想给惊喜","AE"],["提前查好路线和餐厅，备好 B 计划","AR"],["去哪都行，和 TA 在一起就开心","WE"],["先观察，看看 TA 是个什么样的人","WR"]]],["恋爱里你最想要的是——",[["每天都说晚安，被惦记着","NS"],["下班有人接，生病有人陪","ND"],["能聊到深夜的那种懂","LS"],["各忙各的，但需要时一定在","LD"]]],["吵架之后——",[["我先开口，把话说开","AS"],["不说话，但会先做点什么示好","AD"],["等 TA 来哄，然后把委屈全说出来","WS"],["冷静几天，照常给 TA 留灯留饭","WD"]]],["对方三小时没回消息——",[["开始脑补一出大戏","NE"],["应该在忙，但回来得给我个说法","NR"],["有点想 TA，但我也去忙自己的","LE"],["很正常，我也经常这样","LR"]]],["纪念日你会——",[["提前一个月策划，全程黏在一起","AN"],["订好餐厅送好礼物，过完各回各家也行","AL"],["嘴上说随便，其实期待了很久","WN"],["记得就好，不必非得过","WL"]]],["你表达爱的方式——",[["直接说，「我爱你」不嫌多","ES"],["记得 TA 的每个小习惯","ED"],["认真聊未来，把 TA 放进计划里","RS"],["工资卡、家务活，实打实地给","RD"]]]],"AX":["AW","NL","ER","SD"],"marks":"ABCD","qno":"{i} / {n}"};
+if(location.search.includes("shot"))document.documentElement.classList.add("shot");
+const R=T.R,Q=T.Q,AX=T.AX,root=document.documentElement;
+const flip=(key,idx)=>[...key].map((ch,i)=>idx.includes(i)?AX[i][AX[i][0]===ch?1:0]:ch).join("");
+const $=id=>document.getElementById(id);
+const all=(s,f)=>document.querySelectorAll(s).forEach(f);
+const p2=n=>String(n).padStart(2,"0");
+let step=0,votes=[];
+function stampMeta(){
+  const s=String(Math.floor(Math.random()*900000)+100000),d=new Date();
+  all("[data-serial]",e=>e.textContent=s);
+  all("[data-date]",e=>e.textContent=d.getFullYear()+"."+p2(d.getMonth()+1)+"."+p2(d.getDate()));
+  all("[data-time]",e=>e.textContent=p2(d.getHours())+":"+p2(d.getMinutes()));
+}
+stampMeta();
+const ACC=getComputedStyle(root).getPropertyValue("--accent");
+function show(id){all(".screen",s=>s.classList.toggle("on",s.id===id));scrollTo(0,0)}
+function start(){step=0;votes=[];root.style.setProperty("--accent",ACC);show("s-quiz");render()}
+function render(){
+  const [t,os]=Q[step];
+  $("prog").innerHTML=Q.map((_,i)=>'<i class="'+(i<=step?"d":"")+'"></i>').join("");
+  $("qno").textContent=T.qno.replace("{i}",p2(step+1)).replace("{n}",p2(Q.length));
+  $("qt").textContent=t;
+  $("opts").innerHTML=os.map((o,i)=>'<button class="opt" style="animation-delay:'+i*60+'ms" data-k="'+o[1]+'"><b>'+[...T.marks][i]+'</b><span>'+o[0]+'</span></button>').join("");
+}
+$("opts").addEventListener("click",e=>{
+  const b=e.target.closest(".opt");if(!b||$("opts").dataset.lock)return;
+  $("opts").dataset.lock=1;b.classList.add("pick");votes.push(...b.dataset.k);
+  setTimeout(()=>{delete $("opts").dataset.lock;++step<Q.length?render():finish()},320);
+});
+// 每个维度取票多的一极；平票时听最近一次的选择
+function decide(v){
+  let strength=0;
+  const key=AX.map(ax=>{
+    const a=v.filter(c=>c===ax[0]).length,b=v.filter(c=>c===ax[1]).length;
+    strength+=Math.abs(a-b);
+    if(a!==b)return a>b?ax[0]:ax[1];
+    return [...v].reverse().find(c=>ax.includes(c))||ax[0];
+  }).join("");
+  return {key,strength};
+}
+function finish(){const r=decide(votes);reveal(r.key,r.strength,1900)}
+function reveal(key,strength,wait){
+  const r=R[key];
+  root.style.setProperty("--accent",r.c);root.style.setProperty("--nl",[...r.n].length);
+  all("#s-res [data-f]",e=>{e.textContent=e.dataset.f.split(".").reduce((o,k)=>o[k],r)});
+  $("keys").innerHTML=r.k.map(x=>"<span>"+x+"</span>").join("");
+  all("[data-pct]",e=>e.textContent=Math.min(99,82+strength+Math.floor(Math.random()*2))+"%");
+  all("[data-pal]",e=>e.textContent=R[flip(key,[2])].n);
+  all("[data-foe]",e=>e.textContent=R[flip(key,[0,1,2,3])].n);
+  stampMeta();
+  if(!wait)return show("s-res");
+  show("s-print");setTimeout(()=>show("s-res"),wait);
+}
+const direct=location.hash.slice(1).toUpperCase();
+if(R[direct])reveal(direct,13,0);
+$("start").onclick=start;$("again").onclick=start;
+</script>
+</body>
+</html>
